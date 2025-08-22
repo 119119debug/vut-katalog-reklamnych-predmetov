@@ -1,0 +1,326 @@
+const { useState } = React;
+
+// Icons from our global LucideIcons
+const { X, Package, Eye, ExternalLink, Plus, Edit3, Trash2, Save, Settings } = window.LucideIcons;
+
+// Vaše reklamní předměty s Cloudinary fotografiami
+const promotionalItems = [
+  {
+    id: '1',
+    name: 'VUT odznáček do klopy',
+    description: 'Elegantní kovový odznáček',
+    fullDescription: 'Elegantní kovový odznáček s logom VUT. Červená smaltovaná povrchová úprava s bílým logom. Špendlík na zadní straně pro snadné připevnění k oblečení. Rozměry: 15×15mm. Ideální pro oficiální příležitosti a reprezentaci univerzity.',
+    image: 'https://res.cloudinary.com/dq2xaw9zi/image/upload/v1755871119/DSC_0341_rcapzd.jpg',
+    stock: 15,
+    category: 'Kancelář'
+  },
+  {
+    id: '2',
+    name: 'Mikina Go Abroad',
+    description: 'Bavlněná mikina s kapucí',
+    fullDescription: 'Kvalitní bavlněná mikina s kapucí a potiskem Go Abroad. Dostupné velikosti S-XXXL. Unisex střih. Materiál: bavlna s příměsí polyesteru pro větší trvanlivost a pohodlí nošení. Moderní design s potiskem "STUDY VENTURE TRAVEL GO ABROAD".',
+    image: 'https://res.cloudinary.com/dq2xaw9zi/image/upload/v1755871176/DSC_0342_bcbz1z.jpg',
+    stock: 50,
+    category: 'Textil'
+  },
+  {
+    id: '3',
+    name: 'Obědář',
+    description: 'Plastový obědář s bambusom',
+    fullDescription: 'Praktický obědář z kombinace plastu a bambusu. Ekologické materiály s moderním designem. Ideální pro studenty a pracovníky. Obsahuje příborový pás a je vhodný do mikrovlnné trouby. Rozměry: 18×12×6cm, objem 900ml.',
+    image: 'https://res.cloudinary.com/dq2xaw9zi/image/upload/v1755871176/DSC_0344_vuhbqo.jpg',
+    stock: 10,
+    category: 'Cestování'
+  },
+  {
+    id: '4',
+    name: 'Curaprox Travel Set',
+    description: 'Cestovní sada ústní hygieny',
+    fullDescription: 'Sada ústní hygieny v černé barvě obsahuje skladací kartáček, mini Black is White pastu na zuby 10 ml a 2 kusy mezizubních kartáčků. Kompaktní cestovní pouzdro ideální do ruční zavazadla. Kvalitní švýcarská značka pro perfektní péči o zuby na cestách.',
+    image: 'https://res.cloudinary.com/dq2xaw9zi/image/upload/v1755871176/DSC_0348_jxgool.jpg',
+    stock: 200,
+    category: 'Cestování'
+  },
+  {
+    id: '5',
+    name: 'Láhev VENTURE',
+    description: 'Černá kovová láhev 500ml',
+    fullDescription: 'Rissip láhev z nerezové oceli - černá. Objem 500ml, dvojitá stěna pro udržení teploty nápojů. Ideální pro sport i cestování. Bezpečný materiál bez BPA, vhodná pro horké i studené nápoje. Moderní design s logom VENTURE.',
+    image: 'https://res.cloudinary.com/dq2xaw9zi/image/upload/v1755871176/DSC_0380_ehn947.jpg',
+    stock: 200,
+    category: 'Cestování'
+  },
+  {
+    id: '6',
+    name: 'Láhev EULiST',
+    description: 'Průhledná plastová láhev',
+    fullDescription: 'Průhledná plastová láhev 600ml s potiskem EULiST. Vyrobena z kvalitního Tritan plastu bez BPA. Vhodná pro studenty a každodenní použití. Ergonomický tvar pro pohodlné držení a pití. Snadno se čistí a je odolná proti rozbití.',
+    image: 'https://res.cloudinary.com/dq2xaw9zi/image/upload/v1755871177/DSC_0351_x2kfoe.jpg',
+    stock: 30,
+    category: 'Cestování'
+  },
+  {
+    id: '7',
+    name: 'Zápisník VUT',
+    description: 'Červený zápisník A5',
+    fullDescription: 'Kvalitní zápisník ve formátu A5 s pevnou červenou obálkou a logom VUT. 80 linkovaných stran z kvalitního papíru 80g/m². Vazba na drát umožňuje úplné otevření. Elegantní design vhodný pro studenty i profesionály.',
+    image: 'https://res.cloudinary.com/dq2xaw9zi/image/upload/v1755871174/DSC_0353_maoif6.jpg',
+    stock: 10,
+    category: 'Kancelář'
+  },
+  {
+    id: '8',
+    name: 'Záložka VUT Go Abroad',
+    description: 'Magnetická záložka',
+    fullDescription: 'Magnetická záložka potažená recyklovaným papírem. Ekologická záložka s logom VUT Go Abroad. Silný magnet drží pevně na místě a nepoškozuje stránky. Rozměry: 15×5cm. Ideální dárek pro studenty a čtenáře.',
+    image: 'https://res.cloudinary.com/dq2xaw9zi/image/upload/v1755871174/DSC_0353_maoif6.jpg',
+    stock: 500,
+    category: 'Kancelář'
+  },
+  {
+    id: '9',
+    name: 'Antistresové srdíčko',
+    description: 'Červený antistresový míček',
+    fullDescription: 'Červené antistresové srdíčko s potiskem VUT Go Abroad. Vyrobeno z kvalitní PU pěny, pomáhá uvolnit stres a napětí. Ideální pro studenty v období zkoušek nebo jako firemní dárek. Rozměry: 6×6×3cm.',
+    image: 'https://res.cloudinary.com/dq2xaw9zi/image/upload/v1755871175/DSC_0357_r1mbwi.jpg',
+    stock: 200,
+    category: 'Kancelář'
+  },
+  {
+    id: '10',
+    name: 'Visačka na zavazadla',
+    description: 'Kovová visačka s letadlem',
+    fullDescription: 'Elegantní kovová visačka na zavazadla s motivem letadla. Vyrobena z kvalitního kovu s matným povrchem. Pomáhá snadno identifikovat vaše zavazadla na letišti. Rozměry: 8×5cm s pevným páskem pro připevnění.',
+    image: 'https://res.cloudinary.com/dq2xaw9zi/image/upload/v1755871175/DSC_0361_oiujnb.jpg',
+    stock: 200,
+    category: 'Cestování'
+  },
+  {
+    id: '11',
+    name: 'Klíčenka CTRL+ALT+Travel',
+    description: 'Červená textilní klíčenka',
+    fullDescription: 'Červená textilní klíčenka s vtipným potiskem "Ctrl + Alt + Travel". Vyrobena z odolného polyesteru s výšivkou. Ideální dárek pro IT studenty a cestovatele. Rozměry: 13×3cm s pevným kovovým kroužkem.',
+    image: 'https://res.cloudinary.com/dq2xaw9zi/image/upload/v1755871175/DSC_0367_u5zvxp.jpg',
+    stock: 100,
+    category: 'Cestování'
+  },
+  {
+    id: '12',
+    name: 'USB kabel',
+    description: 'Nabíjecí kabel s dřevěnými konektory',
+    fullDescription: 'Multifunkční USB kabel s dřevěnými konektory a textilním obalem. Délka 1m, podporuje rychlé nabíjení a přenos dat. Ekologické dřevěné detaily s gravírovaným logem. Kompatibilní s většinou mobilních zařízení.',
+    image: 'https://res.cloudinary.com/dq2xaw9zi/image/upload/v1755871175/DSC_0371_fn5xce.jpg',
+    stock: 200,
+    category: 'Cestování'
+  },
+  {
+    id: '13',
+    name: 'Lékarnička Go Abroad',
+    description: 'Cestovní lékarnička v taštičce',
+    fullDescription: 'Kompaktní cestovní lékarnička v červené taštičce s potiskem VUT go Abroad. Obsahuje základní zdravotnický materiál pro první pomoc. Ideální pro cesty a výlety. Rozměry: 15×10×5cm. Zip uzávěr a praktické rozdělení.',
+    image: 'https://res.cloudinary.com/dq2xaw9zi/image/upload/v1755871176/DSC_0373_lekarnička.jpg',
+    stock: 100,
+    category: 'Cestování'
+  },
+  {
+    id: '14',
+    name: 'Plátěná taška Go Abroad',
+    description: 'Šedá bavlněná taška',
+    fullDescription: 'Recyklovaná bavlna s dlouhými uchy. Šedá taška s originálním potiskem cestovních ikon. Ekologická alternativa k plastovým taškám, vhodná pro každodenní nošení. Rozměry: 38×42cm s dlouhými uchy pro pohodlné nošení přes rameno.',
+    image: 'https://res.cloudinary.com/dq2xaw9zi/image/upload/v1755871175/DSC_0375_rzu9ef.jpg',
+    stock: 200,
+    category: 'Textil'
+  }
+];
+
+const ItemCard = ({ item, onClick, isAdminMode, onEdit, onDelete }) => {
+  return React.createElement('div', {
+    className: `bg-white rounded-xl shadow-md hover:shadow-lg transition-shadow duration-300 overflow-hidden group ${!isAdminMode ? 'cursor-pointer' : ''}`,
+    onClick: () => !isAdminMode && onClick(item)
+  }, [
+    React.createElement('div', { key: 'image-container', className: 'relative' }, [
+      React.createElement('img', {
+        key: 'image',
+        src: item.image,
+        alt: item.name,
+        className: `w-full h-48 object-cover transition-transform duration-300 ${!isAdminMode ? 'group-hover:scale-105' : ''}`
+      }),
+      React.createElement('div', {
+        key: 'stock-badge',
+        className: 'absolute top-3 right-3 bg-blue-600 text-white px-2 py-1 rounded-full text-xs font-medium'
+      }, `${item.stock} ks`),
+      isAdminMode && React.createElement('div', {
+        key: 'admin-buttons',
+        className: 'absolute top-3 left-3 flex gap-2'
+      }, [
+        React.createElement('button', {
+          key: 'edit-btn',
+          onClick: (e) => {
+            e.stopPropagation();
+            onEdit(item);
+          },
+          className: 'bg-yellow-500 hover:bg-yellow-600 text-white p-2 rounded-full shadow-lg transition-colors'
+        }, React.createElement(Edit3, { className: 'w-4 h-4' })),
+        React.createElement('button', {
+          key: 'delete-btn',
+          onClick: (e) => {
+            e.stopPropagation();
+            onDelete(item.id);
+          },
+          className: 'bg-red-500 hover:bg-red-600 text-white p-2 rounded-full shadow-lg transition-colors'
+        }, React.createElement(Trash2, { className: 'w-4 h-4' }))
+      ])
+    ]),
+    React.createElement('div', { key: 'content', className: 'p-4' }, [
+      React.createElement('h3', {
+        key: 'title',
+        className: 'font-semibold text-lg text-gray-800 mb-2 line-clamp-1'
+      }, item.name),
+      React.createElement('p', {
+        key: 'description',
+        className: 'text-gray-600 text-sm mb-3 line-clamp-2'
+      }, item.description),
+      React.createElement('div', {
+        key: 'footer',
+        className: 'flex items-center justify-between'
+      }, [
+        React.createElement('span', {
+          key: 'category',
+          className: 'bg-gray-100 text-gray-700 px-2 py-1 rounded-full text-xs font-medium'
+        }, item.category),
+        !isAdminMode && React.createElement(Eye, {
+          key: 'eye-icon',
+          className: 'w-4 h-4 text-blue-600 group-hover:text-blue-700'
+        })
+      ])
+    ])
+  ]);
+};
+
+const ItemModal = ({ item, isOpen, onClose }) => {
+  if (!isOpen || !item) return null;
+
+  return React.createElement('div', {
+    className: 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50'
+  }, 
+    React.createElement('div', {
+      className: 'bg-white rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto'
+    }, [
+      React.createElement('div', { key: 'modal-image', className: 'relative' }, [
+        React.createElement('button', {
+          key: 'close-btn',
+          onClick: onClose,
+          className: 'absolute top-4 right-4 z-10 bg-white rounded-full p-2 shadow-lg hover:bg-gray-50'
+        }, React.createElement(X, { className: 'w-5 h-5 text-gray-600' })),
+        React.createElement('img', {
+          key: 'modal-img',
+          src: item.image,
+          alt: item.name,
+          className: 'w-full h-64 sm:h-80 object-cover rounded-t-xl'
+        })
+      ]),
+      React.createElement('div', { key: 'modal-content', className: 'p-6' }, [
+        React.createElement('div', {
+          key: 'modal-header',
+          className: 'flex items-start justify-between mb-4'
+        }, 
+          React.createElement('div', {}, [
+            React.createElement('h2', {
+              key: 'modal-title',
+              className: 'text-2xl font-bold text-gray-800 mb-2'
+            }, item.name),
+            React.createElement('div', {
+              key: 'modal-badges',
+              className: 'flex items-center gap-3'
+            }, [
+              React.createElement('span', {
+                key: 'category-badge',
+                className: 'bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-medium'
+              }, item.category),
+              React.createElement('span', {
+                key: 'stock-info',
+                className: 'flex items-center text-green-600 font-medium'
+              }, [
+                React.createElement(Package, {
+                  key: 'package-icon',
+                  className: 'w-4 h-4 mr-1'
+                }),
+                `${item.stock} ks skladem`
+              ])
+            ])
+          ])
+        ),
+        React.createElement('div', {
+          key: 'modal-description',
+          className: 'prose prose-sm max-w-none'
+        }, [
+          React.createElement('h3', {
+            key: 'desc-title',
+            className: 'text-lg font-semibold text-gray-800 mb-3'
+          }, 'Detailní popis'),
+          React.createElement('p', {
+            key: 'desc-text',
+            className: 'text-gray-600 leading-relaxed'
+          }, item.fullDescription)
+        ])
+      ])
+    ])
+  );
+};
+
+const ItemForm = ({ item, isOpen, onClose, onSave, isEditing = false }) => {
+  const [formData, setFormData] = useState(
+    item || {
+      name: '',
+      description: '',
+      fullDescription: '',
+      image: '',
+      stock: 0,
+      category: 'Textil'
+    }
+  );
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    onSave(formData);
+    onClose();
+  };
+
+  const handleChange = (field, value) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+  };
+
+  if (!isOpen) return null;
+
+  return React.createElement('div', {
+    className: 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50'
+  },
+    React.createElement('div', {
+      className: 'bg-white rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto'
+    },
+      React.createElement('div', { className: 'p-6' }, [
+        React.createElement('div', {
+          key: 'form-header',
+          className: 'flex items-center justify-between mb-6'
+        }, [
+          React.createElement('h2', {
+            key: 'form-title',
+            className: 'text-2xl font-bold text-gray-800'
+          }, isEditing ? 'Upravit předmět' : 'Přidat nový předmět'),
+          React.createElement('button', {
+            key: 'form-close',
+            onClick: onClose,
+            className: 'p-2 hover:bg-gray-100 rounded-full'
+          }, React.createElement(X, { className: 'w-5 h-5 text-gray-600' }))
+        ]),
+        React.createElement('form', {
+          key: 'item-form',
+          onSubmit: handleSubmit,
+          className: 'space-y-4'
+        }, [
+          React.createElement('div', { key: 'name-field' }, [
+            React.createElement('label', {
+              key: 'name-label',
+              className: 'block text-sm font-medium text-gray-700 mb-2'
+            }, 'Název předmětu *'),
+            React.createElement('input', {
